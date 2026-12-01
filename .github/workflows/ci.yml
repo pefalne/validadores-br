@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-14]
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  sintaxe:
+    name: Sintaxe e tipos
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaxe do JavaScript
+        run: node --check index.js
+      - name: Tipos (index.d.ts)
+        run: npx --yes -p typescript@5.6.3 tsc --noEmit --strict index.d.ts
+
+  pacote:
+    name: Conteúdo do pacote
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm pack --dry-run
+
+  tudo-certo:
+    name: Tudo certo
+    if: always()
+    needs: [testes, sintaxe, pacote]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Conferir resultado
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "Alguma verificação falhou."; exit 1
+          fi
+          echo "Todas as verificações passaram."

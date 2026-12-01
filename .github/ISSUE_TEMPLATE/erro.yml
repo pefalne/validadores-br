@@ -1,0 +1,27 @@
+name: Erro
+description: Algo validou ou formatou errado
+labels: [erro]
+body:
+  - type: input
+    id: funcao
+    attributes:
+      label: Função
+      placeholder: validarCPF
+    validations:
+      required: true
+  - type: input
+    id: entrada
+    attributes:
+      label: Entrada usada (sem dados reais de ninguém)
+    validations:
+      required: true
+  - type: input
+    id: esperado
+    attributes:
+      label: O que esperava e o que aconteceu
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do pacote e do Node

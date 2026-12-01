@@ -1,0 +1,12 @@
+codigo:
+  - changed-files:
+      - any-glob-to-any-file: ['index.js', 'index.d.ts']
+testes:
+  - changed-files:
+      - any-glob-to-any-file: ['test/**']
+documentacao:
+  - changed-files:
+      - any-glob-to-any-file: ['README.md', 'CONTRIBUTING.md', 'docs/**']
+automacao:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**']

@@ -2,7 +2,7 @@
 
 Valida e formata documentos e contatos brasileiros, sem dependências:
 
-[![Testes](https://img.shields.io/github/actions/workflow/status/pefalne/validadores-br/test.yml?branch=main&label=testes)](https://github.com/pefalne/validadores-br/actions) [![Versão](https://img.shields.io/github/v/release/pefalne/validadores-br?label=vers%C3%A3o&color=FFD60A)](https://github.com/pefalne/validadores-br/releases) ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-0-brightgreen) [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/pefalne/validadores-br/ci.yml?branch=main&label=CI)](https://github.com/pefalne/validadores-br/actions/workflows/ci.yml) [![CodeQL](https://img.shields.io/github/actions/workflow/status/pefalne/validadores-br/codeql.yml?branch=main&label=CodeQL)](https://github.com/pefalne/validadores-br/actions/workflows/codeql.yml) [![Versão](https://img.shields.io/github/v/release/pefalne/validadores-br?label=vers%C3%A3o&color=FFD60A)](https://github.com/pefalne/validadores-br/releases) ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-0-brightgreen) [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
 ![Exemplos do validadores-br](docs/exemplos.png)
 
