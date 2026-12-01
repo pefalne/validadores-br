@@ -205,6 +205,75 @@ function decomporChaveAcesso(valor) {
   };
 }
 
+// ---------- Título de eleitor ----------
+// Estrutura oficial (Res. TSE nº 23.659/2021, art. 36, parágrafo único): 8 dígitos sequenciais,
+// 2 do código da UF (01 SP ... 28 exterior) e 2 dígitos verificadores em "módulo 11"
+// (o 1º sobre o sequencial; o 2º sobre a UF seguida do 1º DV).
+// A norma não traz os pesos: seguimos a referência da comunidade (brazilian-utils):
+// DV1 pesos 2..9; DV2 pesos 7, 8, 9; resto 10 vira 0; em SP (01) e MG (02) resto 0 vira 1.
+const UFS_TITULO = ['SP', 'MG', 'RJ', 'RS', 'BA', 'PR', 'CE', 'PE', 'SC', 'GO', 'MA', 'PB', 'PA', 'ES', 'PI',
+  'RN', 'AL', 'MT', 'MS', 'DF', 'SE', 'AM', 'RO', 'AC', 'AP', 'RR', 'TO', 'ZZ'];
+
+function dvTitulo(soma, uf) {
+  const r = soma % 11;
+  if (r === 10) return 0;
+  if (r === 0 && (uf === '01' || uf === '02')) return 1;
+  return r;
+}
+
+function limparTitulo(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return null;
+  const t = soDigitos(valor);
+  if (t.length < 4 || t.length > 12) return null;
+  return t.padStart(12, '0'); // zeros à esquerda são desprezados na emissão
+}
+
+function validarTituloEleitor(valor) {
+  const t = limparTitulo(valor);
+  if (!t || todosIguais(t)) return false;
+  const seq = t.slice(0, 8);
+  const uf = t.slice(8, 10);
+  if (Number(uf) < 1 || Number(uf) > 28) return false;
+  const d1 = dvTitulo([...seq].reduce((acc, c, i) => acc + Number(c) * (i + 2), 0), uf);
+  const d2 = dvTitulo(Number(uf[0]) * 7 + Number(uf[1]) * 8 + d1 * 9, uf);
+  return t.endsWith(`${d1}${d2}`);
+}
+
+function formatarTituloEleitor(valor) {
+  const t = limparTitulo(valor);
+  return t ? t.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3') : null;
+}
+
+function ufTituloEleitor(valor) {
+  if (!validarTituloEleitor(valor)) return null;
+  return UFS_TITULO[Number(limparTitulo(valor).slice(8, 10)) - 1];
+}
+
+// ---------- RENAVAM ----------
+// Portaria DENATRAN nº 27/2013: 10 dígitos + 1 verificador em "módulo 11"; os RENAVAM antigos
+// de 9 dígitos são completados com zeros à esquerda. A portaria não traz os pesos: seguimos a
+// regra usada pelas bibliotecas de referência (pesos 3,2,9,8,7,6,5,4,3,2; DV = soma×10 mod 11; 10 vira 0).
+const PESOS_RENAVAM = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+function limparRenavam(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return null;
+  const r = soDigitos(valor);
+  if (r.length !== 9 && r.length !== 11) return null;
+  return r.padStart(11, '0');
+}
+
+function validarRenavam(valor) {
+  const r = limparRenavam(valor);
+  if (!r || todosIguais(r)) return false;
+  const soma = PESOS_RENAVAM.reduce((acc, p, i) => acc + Number(r[i]) * p, 0);
+  const dv = (soma * 10) % 11;
+  return Number(r[10]) === (dv === 10 ? 0 : dv);
+}
+
+function normalizarRenavam(valor) {
+  return validarRenavam(valor) ? limparRenavam(valor) : null;
+}
+
 module.exports = {
   validarPis, formatarPis,
   validarCpf, formatarCpf,
@@ -213,4 +282,6 @@ module.exports = {
   validarTelefone, formatarTelefone,
   validarPlaca, formatarPlaca, tipoPlaca, placaParaMercosul,
   validarChaveAcesso, formatarChaveAcesso, decomporChaveAcesso,
+  validarTituloEleitor, formatarTituloEleitor, ufTituloEleitor,
+  validarRenavam, normalizarRenavam,
 };
