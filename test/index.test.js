@@ -128,3 +128,42 @@ test('Chave de acesso: resto 0 ou 1 vira DV 0', () => {
   }
   assert.equal(achou, 2);
 });
+
+test('Título de eleitor', () => {
+  const { validarTituloEleitor, formatarTituloEleitor, ufTituloEleitor } = require('..');
+  for (const ok of ['102385010671', '1023 8501 0671', '004356870906', '743650641660']) assert.equal(validarTituloEleitor(ok), true, ok);
+  assert.equal(validarTituloEleitor('4356870906'), true); // zeros à esquerda desprezados
+  for (const ruim of ['102385010672', '123456789012', '000000000000', '102385012971', '1023A8501067', '1234567880191']) {
+    assert.equal(validarTituloEleitor(ruim), false, ruim);
+  }
+  assert.equal(formatarTituloEleitor('102385010671'), '1023 8501 0671');
+  assert.equal(ufTituloEleitor('004356870906'), 'SC'); // UF 09
+  assert.equal(ufTituloEleitor('102385010671'), 'PR'); // UF 06
+  assert.equal(ufTituloEleitor('102385010672'), null);
+});
+
+test('Título de eleitor: SP/MG trocam resto 0 por 1', () => {
+  const { validarTituloEleitor } = require('..');
+  // procura sequenciais com resto 0 no DV1 e confere a regra em SP (01) e em outra UF (03)
+  const dv2 = (uf, d1) => { const r = (Number(uf[0]) * 7 + Number(uf[1]) * 8 + d1 * 9) % 11; return r === 10 ? 0 : (r === 0 && (uf === '01' || uf === '02') ? 1 : r); };
+  let achou = false;
+  for (let n = 1; n < 5000 && !achou; n++) {
+    const seq = String(n).padStart(8, '0');
+    const soma = [...seq].reduce((a, c, i) => a + Number(c) * (i + 2), 0);
+    if (soma % 11 === 0) {
+      achou = true;
+      assert.equal(validarTituloEleitor(seq + '01' + 1 + dv2('01', 1)), true);
+      assert.equal(validarTituloEleitor(seq + '01' + 0 + dv2('01', 0)), false);
+      assert.equal(validarTituloEleitor(seq + '03' + 0 + dv2('03', 0)), true);
+    }
+  }
+  assert.equal(achou, true);
+});
+
+test('RENAVAM', () => {
+  const { validarRenavam, normalizarRenavam } = require('..');
+  for (const ok of ['60390908553', '00639884962', '639884962']) assert.equal(validarRenavam(ok), true, ok);
+  for (const ruim of ['60390908554', '00000000000', '1234567890', '6039090855A', '603909085531']) assert.equal(validarRenavam(ruim), false, ruim);
+  assert.equal(normalizarRenavam('639884962'), '00639884962');
+  assert.equal(normalizarRenavam('60390908554'), null);
+});

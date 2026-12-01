@@ -19,3 +19,8 @@ export interface ChaveAcesso {
   numero: string; tipoEmissao: string; codigoNumerico: string; dv: string;
 }
 export function decomporChaveAcesso(valor: string): ChaveAcesso | null;
+export function validarTituloEleitor(valor: string | number): boolean;
+export function formatarTituloEleitor(valor: string | number): string | null;
+export function ufTituloEleitor(valor: string | number): string | null;
+export function validarRenavam(valor: string | number): boolean;
+export function normalizarRenavam(valor: string | number): string | null;
