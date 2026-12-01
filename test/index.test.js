@@ -55,3 +55,14 @@ test('recusa letras e símbolos estranhos (não descarta em silêncio)', () => {
   assert.equal(v.validarCnpj('12.ABC.345/01DE-35#'), false);
   assert.equal(v.formatarCpf('529a982b247c25'), null);
 });
+
+test('PIS/PASEP/NIS', () => {
+  for (const ok of ['71282677380', '23795126955', '50012973803', '27890141144', '268.27649.96-0', '613.01862.91-7']) {
+    assert.equal(v.validarPis(ok), true, ok);
+  }
+  for (const ruim of ['268.27649.96-2', '613.01862.91-4', '111.11111.11-1', '', '0613.01862.91-4', '13.01862.91-4', null, '712a82677380']) {
+    assert.equal(v.validarPis(ruim), false, String(ruim));
+  }
+  assert.equal(v.formatarPis('71282677380'), '712.82677.38-0');
+  assert.equal(v.formatarPis('123'), null);
+});

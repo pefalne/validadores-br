@@ -100,7 +100,26 @@ function formatarTelefone(valor) {
     : t.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
 }
 
+// ---------- PIS / PASEP / NIS ----------
+// 11 dígitos; o último é o verificador: pesos 3,2,9,8,7,6,5,4,3,2, módulo 11 (resto 0 ou 1 → 0).
+const PESOS_PIS = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+function validarPis(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return false;
+  const pis = soDigitos(valor);
+  if (pis.length !== 11 || todosIguais(pis)) return false;
+  const r = PESOS_PIS.reduce((acc, p, i) => acc + Number(pis[i]) * p, 0) % 11;
+  return Number(pis[10]) === (r < 2 ? 0 : 11 - r);
+}
+
+function formatarPis(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return null;
+  const pis = soDigitos(valor);
+  return pis.length === 11 ? pis.replace(/(\d{3})(\d{5})(\d{2})(\d)/, '$1.$2.$3-$4') : null;
+}
+
 module.exports = {
+  validarPis, formatarPis,
   validarCpf, formatarCpf,
   validarCnpj, formatarCnpj,
   validarCep, formatarCep,

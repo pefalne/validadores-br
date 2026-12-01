@@ -6,3 +6,5 @@ export function validarCep(valor: string | number): boolean;
 export function formatarCep(valor: string | number): string | null;
 export function validarTelefone(valor: string | number): boolean;
 export function formatarTelefone(valor: string | number): string | null;
+export function validarPis(valor: string | number): boolean;
+export function formatarPis(valor: string | number): string | null;
