@@ -1,6 +1,6 @@
 {
   "name": "@pefalne/validadores-br",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Valida e formata CPF, CNPJ (inclusive o alfanumérico de 2026), CEP e telefone brasileiros. Sem dependências.",
   "main": "index.js",
   "types": "index.d.ts",

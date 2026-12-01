@@ -45,3 +45,13 @@ test('Telefone', () => {
   assert.equal(v.formatarTelefone('5581999991234'), '(81) 99999-1234');
   assert.equal(v.formatarTelefone('8133331234'), '(81) 3333-1234');
 });
+
+test('recusa letras e símbolos estranhos (não descarta em silêncio)', () => {
+  assert.equal(v.validarCpf('529a982b247c25'), false);
+  assert.equal(v.validarCpf('529.982.247-25'), true);
+  assert.equal(v.validarCep('55002x000'), false);
+  assert.equal(v.validarTelefone('(81) 9999A-1234'), false);
+  assert.equal(v.validarCnpj('12.ABC.345/01DE-35'), true);
+  assert.equal(v.validarCnpj('12.ABC.345/01DE-35#'), false);
+  assert.equal(v.formatarCpf('529a982b247c25'), null);
+});

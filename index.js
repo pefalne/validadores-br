@@ -3,6 +3,11 @@
 const soDigitos = (v) => String(v ?? '').replace(/\D/g, '');
 const soAlfanum = (v) => String(v ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 const todosIguais = (s) => /^(.)\1*$/.test(s);
+// Só aceita os caracteres esperados de cada campo: letras ou símbolos estranhos invalidam em vez de serem descartados.
+const soCom = (v, re) => re.test(String(v ?? ''));
+const MASCARA_NUM = /^[\d.\-\s]*$/;
+const MASCARA_CNPJ = /^[0-9A-Za-z.\-\/\s]*$/;
+const MASCARA_TEL = /^[\d\s()+\-.]*$/;
 
 // ---------- CPF ----------
 function dvCpf(base) {
@@ -13,6 +18,7 @@ function dvCpf(base) {
 }
 
 function validarCpf(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return false;
   const cpf = soDigitos(valor);
   if (cpf.length !== 11 || todosIguais(cpf)) return false;
   const d1 = dvCpf(cpf.slice(0, 9));
@@ -21,6 +27,7 @@ function validarCpf(valor) {
 }
 
 function formatarCpf(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return null;
   const cpf = soDigitos(valor);
   if (cpf.length !== 11) return null;
   return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
@@ -40,6 +47,7 @@ function dvCnpj(base, pesos) {
 }
 
 function validarCnpj(valor) {
+  if (!soCom(valor, MASCARA_CNPJ)) return false;
   const cnpj = soAlfanum(valor);
   if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpj) || todosIguais(cnpj)) return false;
   const d1 = dvCnpj(cnpj.slice(0, 12), PESOS1);
@@ -48,6 +56,7 @@ function validarCnpj(valor) {
 }
 
 function formatarCnpj(valor) {
+  if (!soCom(valor, MASCARA_CNPJ)) return null;
   const cnpj = soAlfanum(valor);
   if (cnpj.length !== 14) return null;
   return cnpj.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5');
@@ -55,11 +64,13 @@ function formatarCnpj(valor) {
 
 // ---------- CEP ----------
 function validarCep(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return false;
   const cep = soDigitos(valor);
   return cep.length === 8 && !todosIguais(cep);
 }
 
 function formatarCep(valor) {
+  if (!soCom(valor, MASCARA_NUM)) return null;
   const cep = soDigitos(valor);
   return cep.length === 8 ? cep.replace(/(\d{5})(\d{3})/, '$1-$2') : null;
 }
@@ -73,6 +84,7 @@ function limparTelefone(valor) {
 }
 
 function validarTelefone(valor) {
+  if (!soCom(valor, MASCARA_TEL)) return false;
   const t = limparTelefone(valor);
   if (!/^[1-9]{2}/.test(t)) return false;
   if (t.length === 11) return t[2] === '9';
