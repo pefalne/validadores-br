@@ -118,10 +118,99 @@ function formatarPis(valor) {
   return pis.length === 11 ? pis.replace(/(\d{3})(\d{5})(\d{2})(\d)/, '$1.$2.$3-$4') : null;
 }
 
+// ---------- Placa de veículo ----------
+// Antiga: AAA9999. Mercosul (Resolução CONTRAN nº 969/2022): AAA9A99.
+// Na troca da antiga pela Mercosul só o 5º caractere muda: 0→A, 1→B ... 9→J.
+const MASCARA_PLACA = /^[0-9A-Za-z\-\s]*$/;
+const RE_ANTIGA = /^[A-Z]{3}\d{4}$/;
+const RE_MERCOSUL = /^[A-Z]{3}\d[A-Z]\d{2}$/;
+
+function limparPlaca(valor) {
+  if (!soCom(valor, MASCARA_PLACA)) return '';
+  return soAlfanum(valor);
+}
+
+function tipoPlaca(valor) {
+  const p = limparPlaca(valor);
+  if (RE_ANTIGA.test(p)) return 'antiga';
+  if (RE_MERCOSUL.test(p)) return 'mercosul';
+  return null;
+}
+
+function validarPlaca(valor) {
+  return tipoPlaca(valor) !== null;
+}
+
+function formatarPlaca(valor) {
+  const p = limparPlaca(valor);
+  if (RE_ANTIGA.test(p)) return `${p.slice(0, 3)}-${p.slice(3)}`;
+  if (RE_MERCOSUL.test(p)) return p;
+  return null;
+}
+
+function placaParaMercosul(valor) {
+  const p = limparPlaca(valor);
+  if (RE_MERCOSUL.test(p)) return p;
+  if (!RE_ANTIGA.test(p)) return null;
+  return p.slice(0, 4) + String.fromCharCode(65 + Number(p[4])) + p.slice(5);
+}
+
+// ---------- Chave de acesso (NF-e, NFC-e, CT-e) ----------
+// 44 dígitos (MOC 7.00, Anexo I): cUF(2) AAMM(4) CNPJ/CPF(14) modelo(2) série(3) número(9)
+// tpEmis(1) código numérico(8) DV(1). DV: módulo 11 com pesos 2 a 9 da direita para a
+// esquerda sobre os 43 primeiros dígitos; resto 0 ou 1 → 0, senão 11 - resto.
+const MASCARA_CHAVE = /^[\d.\s\-]*$/;
+const UFS_IBGE = new Set(['11', '12', '13', '14', '15', '16', '17', '21', '22', '23', '24', '25', '26', '27',
+  '28', '29', '31', '32', '33', '35', '41', '42', '43', '50', '51', '52', '53']);
+
+function dvChave(base) {
+  let soma = 0;
+  let peso = 2;
+  for (let i = base.length - 1; i >= 0; i--) {
+    soma += Number(base[i]) * peso;
+    peso = peso === 9 ? 2 : peso + 1;
+  }
+  const r = soma % 11;
+  return r < 2 ? 0 : 11 - r;
+}
+
+function validarChaveAcesso(valor) {
+  if (!soCom(valor, MASCARA_CHAVE)) return false;
+  const c = soDigitos(valor);
+  if (c.length !== 44 || !UFS_IBGE.has(c.slice(0, 2))) return false;
+  const mes = Number(c.slice(4, 6));
+  if (mes < 1 || mes > 12) return false;
+  return Number(c[43]) === dvChave(c.slice(0, 43));
+}
+
+function formatarChaveAcesso(valor) {
+  if (!soCom(valor, MASCARA_CHAVE)) return null;
+  const c = soDigitos(valor);
+  return c.length === 44 ? c.match(/.{4}/g).join(' ') : null;
+}
+
+function decomporChaveAcesso(valor) {
+  if (!validarChaveAcesso(valor)) return null;
+  const c = soDigitos(valor);
+  return {
+    uf: c.slice(0, 2),
+    anoMes: `20${c.slice(2, 4)}-${c.slice(4, 6)}`,
+    documento: c.slice(6, 20), // CNPJ, ou CPF com 3 zeros à esquerda
+    modelo: c.slice(20, 22), // 55 NF-e, 65 NFC-e, 57 CT-e, 67 CT-e OS
+    serie: c.slice(22, 25),
+    numero: c.slice(25, 34),
+    tipoEmissao: c.slice(34, 35),
+    codigoNumerico: c.slice(35, 43),
+    dv: c.slice(43),
+  };
+}
+
 module.exports = {
   validarPis, formatarPis,
   validarCpf, formatarCpf,
   validarCnpj, formatarCnpj,
   validarCep, formatarCep,
   validarTelefone, formatarTelefone,
+  validarPlaca, formatarPlaca, tipoPlaca, placaParaMercosul,
+  validarChaveAcesso, formatarChaveAcesso, decomporChaveAcesso,
 };

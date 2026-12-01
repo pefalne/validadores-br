@@ -7,6 +7,8 @@ Valida e formata documentos e contatos brasileiros, sem dependências:
 - **CEP**
 - **Telefone** fixo e celular, com ou sem `+55`
 - **PIS/PASEP/NIS**
+- **Placa de veículo**, antiga (`ABC-1234`) e Mercosul (`BRA2E19`), com conversão da antiga para a Mercosul
+- **Chave de acesso** de NF-e, NFC-e e CT-e (44 dígitos)
 
 ## Instalação
 
@@ -36,12 +38,30 @@ validarTelefone('+55 81 99999-1234');  // true
 |---|---|
 | `validarCpf`, `validarCnpj`, `validarCep`, `validarTelefone`, `validarPis` | `true` ou `false` |
 | `formatarCpf`, `formatarCnpj`, `formatarCep`, `formatarTelefone`, `formatarPis` | texto formatado, ou `null` se o tamanho não bate |
+| `validarPlaca`, `validarChaveAcesso` | `true` ou `false` |
+| `formatarPlaca` | `'ABC-1234'` (antiga) ou `'BRA2E19'` (Mercosul), ou `null` |
+| `tipoPlaca` | `'antiga'`, `'mercosul'` ou `null` |
+| `placaParaMercosul` | a placa no padrão Mercosul, ou `null` |
+| `formatarChaveAcesso` | a chave em grupos de 4 dígitos, como no DANFE, ou `null` |
+| `decomporChaveAcesso` | objeto com `uf`, `anoMes`, `documento`, `modelo`, `serie`, `numero`, `tipoEmissao`, `codigoNumerico` e `dv`, ou `null` |
 
 ## Como o CNPJ alfanumérico é calculado
 
 Cada caractere das 12 primeiras posições vale o seu código ASCII menos 48 (`0`–`9` continuam valendo 0–9, `A` vale 17, `B` 18...). Os dois dígitos verificadores continuam numéricos e usam os mesmos pesos do CNPJ antigo (módulo 11). O exemplo oficial `12.ABC.345/01DE-35` é validado nos testes.
 
 Letras ou símbolos fora da máscara tornam o valor inválido (não são descartados em silêncio).
+
+## Placa: antiga x Mercosul
+
+O padrão Mercosul (Resolução CONTRAN nº 969/2022) tem 3 letras, 1 número, 1 letra e 2 números. Na troca da placa antiga pela Mercosul só o 5º caractere muda: `0` vira `A`, `1` vira `B` e assim por diante até `9` → `J`.
+
+```js
+placaParaMercosul('ABC-1034'); // 'ABC1A34'
+```
+
+## Chave de acesso
+
+Segue o Manual de Orientação do Contribuinte (MOC 7.00, Anexo I): 44 dígitos, com o dígito verificador em módulo 11 (pesos 2 a 9 da direita para a esquerda; resto 0 ou 1 vira 0). Também confere se o código da UF existe na tabela do IBGE e se o mês vai de 01 a 12. Os testes usam uma chave de exemplo (`5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615`) e conferem o caso do resto 0 ou 1.
 
 ## Testes
 

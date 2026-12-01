@@ -8,3 +8,14 @@ export function validarTelefone(valor: string | number): boolean;
 export function formatarTelefone(valor: string | number): string | null;
 export function validarPis(valor: string | number): boolean;
 export function formatarPis(valor: string | number): string | null;
+export function validarPlaca(valor: string): boolean;
+export function formatarPlaca(valor: string): string | null;
+export function tipoPlaca(valor: string): 'antiga' | 'mercosul' | null;
+export function placaParaMercosul(valor: string): string | null;
+export function validarChaveAcesso(valor: string): boolean;
+export function formatarChaveAcesso(valor: string): string | null;
+export interface ChaveAcesso {
+  uf: string; anoMes: string; documento: string; modelo: string; serie: string;
+  numero: string; tipoEmissao: string; codigoNumerico: string; dv: string;
+}
+export function decomporChaveAcesso(valor: string): ChaveAcesso | null;
